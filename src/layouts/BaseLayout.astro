@@ -75,6 +75,21 @@ const socialImageUrl = new URL(ogImage || "/og.png", siteUrl).toString();
           "description": description
         },
         {
+          "@type": "Organization",
+          "name": "Siddhesh Lakhani",
+          "url": siteUrl.toString(),
+          "logo": socialImageUrl,
+          "founder": {
+            "@type": "Person",
+            "name": "Siddhesh Lakhani"
+          },
+          "sameAs": [
+            "https://github.com/sid-lakhani",
+            "https://linkedin.com/in/siddhesh-lakhani",
+            "https://instagram.com/sidlakhani_"
+          ]
+        },
+        {
           "@type": "Person",
           "name": "Siddhesh Lakhani",
           "url": siteUrl.toString(),

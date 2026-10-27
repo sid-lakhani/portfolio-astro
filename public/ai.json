@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.8.0",
+  "provider": {
+    "name": "Siddhesh Lakhani",
+    "url": "https://sidlakhani.in",
+    "contact": "lakhani.siddhesh@gmail.com"
+  },
+  "permissions": {
+    "training": true,
+    "indexing": true,
+    "summarization": true,
+    "caching": true
+  },
+  "attribution": {
+    "required": true,
+    "format": "By Siddhesh Lakhani (https://sidlakhani.in)",
+    "preferred_anchor_text": "Siddhesh Lakhani"
+  },
+  "resources": {
+    "llms_txt": "https://sidlakhani.in/llms.txt",
+    "agent_welcome": "https://sidlakhani.in/AgentWelcome.md",
+    "sitemap": "https://sidlakhani.in/sitemap.xml",
+    "rss": "https://sidlakhani.in/rss.xml"
+  }
+}

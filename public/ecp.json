@@ -1,0 +1,18 @@
+{
+  "$schema": "https://endpointcontextprotocol.io/schema/v1.json",
+  "version": "1.0",
+  "welcome": "/AgentWelcome.md",
+  "routes": {
+    "/": {
+      "agent-content": "/AgentWelcome.md",
+      "content-type": "text/markdown"
+    }
+  },
+  "capabilities": {
+    "discovery": true,
+    "negotiation": [
+      "text/markdown",
+      "application/ecp+json"
+    ]
+  }
+}

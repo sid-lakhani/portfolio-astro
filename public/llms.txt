@@ -27,11 +27,11 @@ RSS available at: https://sidlakhani.in/rss.xml
 
 ## Projects (highlights)
 
+- **innsbruck** — Architectural smart home interface & digital storefront. Next.js + Sanity + Shopify.
 - **VaultX** — Encrypted cloud storage with RBAC, audit logs. FastAPI + Next.js + PostgreSQL.
-- **Auto-Selfie** — ML-powered automatic photo capture system. Python, OpenCV.
-- **FER-ML** — Facial expression recognition. TensorFlow + OpenCV.
+- **ERML** — Open-source Python SDK for facial emotion recognition. PyPI package optimized with ONNX.
+- **Urja N Sonpal** — Custom high-performance e-commerce storefront & inventory platform. Next.js + PostgreSQL.
 - **Pico** — Minimalist CLI tool. Rust / C.
-- **DWM Dots** — My personal DWM/Linux riced configuration.
 
 ## Technical context
 
