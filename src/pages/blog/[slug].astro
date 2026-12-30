@@ -123,6 +123,82 @@ function formatDate(dateStr: string) {
             } catch {}
           };
 
+          // One strike line per rendered text line, measured from the
+          // label's own line rects — a single overlay across the whole
+          // item cuts between lines when the text wraps (phones).
+          const items = [];
+          const drawStrike = (item, animate = true) => {
+            const { li, label, box } = item;
+            const old = [...li.querySelectorAll(".strike-line")];
+            if (!box.checked) {
+              if (animate && old.length) {
+                old.forEach((n) => n.classList.remove("is-drawn"));
+                setTimeout(() => old.forEach((n) => n.remove()), 400);
+              } else {
+                old.forEach((n) => n.remove());
+              }
+              return;
+            }
+            old.forEach((n) => n.remove());
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            const liRect = li.getBoundingClientRect();
+            const lines = [];
+            [...range.getClientRects()]
+              .filter((r) => r.width > 0 && r.height > 0)
+              .forEach((r) => {
+                const center = r.top + r.height / 2;
+                const line = lines.find(
+                  (l) => Math.abs(l.center - center) < 10
+                );
+                if (line) {
+                  line.left = Math.min(line.left, r.left);
+                  line.right = Math.max(line.right, r.right);
+                  line.top = Math.min(line.top, r.top);
+                  line.bottom = Math.max(line.bottom, r.bottom);
+                  line.center = (line.top + line.bottom) / 2;
+                } else {
+                  lines.push({
+                    left: r.left,
+                    right: r.right,
+                    top: r.top,
+                    bottom: r.bottom,
+                    center,
+                  });
+                }
+              });
+            lines
+              .sort((a, b) => a.top - b.top)
+              .forEach((line, i) => {
+                const el = document.createElement("span");
+                el.className =
+                  "strike-line" + (animate ? "" : " is-static is-drawn");
+                el.setAttribute("aria-hidden", "true");
+                el.style.left = `${line.left - liRect.left - 2}px`;
+                el.style.top = `${
+                  line.top - liRect.top + (line.bottom - line.top) * 0.55
+                }px`;
+                el.style.width = `${line.right - line.left + 4}px`;
+                el.style.setProperty("--strike-delay", `${i * 140}ms`);
+                li.append(el);
+                if (animate) {
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(() => el.classList.add("is-drawn"))
+                  );
+                }
+              });
+          };
+          const redrawAll = () =>
+            items.forEach((item) => drawStrike(item, false));
+          let resizeTimer;
+          window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(redrawAll, 120);
+          });
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(redrawAll);
+          }
+
           boxes.forEach((box, i) => {
             const li = box.closest("li");
             if (!li) return;
@@ -135,10 +211,14 @@ function formatDate(dateStr: string) {
               .filter((n) => n !== box)
               .forEach((n) => label.append(n));
             li.append(label);
+            const item = { li, label, box };
+            items.push(item);
             box.checked = !!saved[i];
             li.classList.toggle("is-done", box.checked);
+            drawStrike(item, false);
             box.addEventListener("change", () => {
               li.classList.toggle("is-done", box.checked);
+              drawStrike(item);
               render();
             });
             li.addEventListener("click", (e) => {
@@ -374,6 +454,7 @@ function formatDate(dateStr: string) {
     padding-left: 2px;
   }
   .post-content :global(.check-item) {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -428,34 +509,35 @@ function formatDate(dateStr: string) {
     transform: rotate(45deg) scale(1);
   }
   .post-content :global(.check-text) {
-    position: relative;
     transition: color 0.35s;
   }
-  .post-content :global(.check-text::after) {
-    content: "";
+  .post-content :global(.check-item.is-done .check-text) {
+    color: var(--muted);
+  }
+  /* Per-line strike, positioned by JS from the text's line rects so
+     wrapped items get a line through every row, not between rows. */
+  .post-content :global(.strike-line) {
     position: absolute;
-    left: -2px;
-    right: -2px;
-    top: 55%;
     height: 2px;
     border-radius: 2px;
     background: var(--red);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+    transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: var(--strike-delay, 0ms);
     pointer-events: none;
   }
-  .post-content :global(.check-item.is-done .check-text) {
-    color: var(--muted);
-  }
-  .post-content :global(.check-item.is-done .check-text::after) {
+  .post-content :global(.strike-line.is-drawn) {
     transform: scaleX(1);
+  }
+  .post-content :global(.strike-line.is-static) {
+    transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .post-content :global(.check-box),
     .post-content :global(.check-box::after),
     .post-content :global(.check-text),
-    .post-content :global(.check-text::after) {
+    .post-content :global(.strike-line) {
       transition: none;
     }
   }
