@@ -88,9 +88,68 @@ function formatDate(dateStr: string) {
       <div class="post-divider"></div>
 
       <!-- POST CONTENT -->
-      <article class="post-content">
+      <article class="post-content" data-post-slug={post.data.slug}>
         <Content />
       </article>
+
+      <script>
+        // Interactive checklists: markdown task items ship disabled; enable
+        // them, animate a strikethrough line on tick, and remember progress.
+        const article = document.querySelector(".post-content");
+        const boxes = article
+          ? [...article.querySelectorAll('li input[type="checkbox"]')]
+          : [];
+        if (article && boxes.length) {
+          const key = `checklist:${article.dataset.postSlug}`;
+          let saved = [];
+          try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+
+          const progress = document.createElement("p");
+          progress.className = "checklist-progress";
+          progress.setAttribute("aria-live", "polite");
+          article.prepend(progress);
+
+          const render = () => {
+            const done = boxes.filter((b) => b.checked).length;
+            progress.textContent =
+              done === boxes.length
+                ? `All ${boxes.length} ticked. Ship it.`
+                : `${done} / ${boxes.length} ticked — click an item to tick it off.`;
+            try {
+              localStorage.setItem(
+                key,
+                JSON.stringify(boxes.map((b) => (b.checked ? 1 : 0)))
+              );
+            } catch {}
+          };
+
+          boxes.forEach((box, i) => {
+            const li = box.closest("li");
+            if (!li) return;
+            li.classList.add("check-item");
+            box.disabled = false;
+            box.classList.add("check-box");
+            const label = document.createElement("span");
+            label.className = "check-text";
+            [...li.childNodes]
+              .filter((n) => n !== box)
+              .forEach((n) => label.append(n));
+            li.append(label);
+            box.checked = !!saved[i];
+            li.classList.toggle("is-done", box.checked);
+            box.addEventListener("change", () => {
+              li.classList.toggle("is-done", box.checked);
+              render();
+            });
+            li.addEventListener("click", (e) => {
+              if (e.target === box || e.target.closest("a")) return;
+              box.checked = !box.checked;
+              box.dispatchEvent(new Event("change"));
+            });
+          });
+          render();
+        }
+      </script>
 
       <div class="post-divider"></div>
 
@@ -298,6 +357,109 @@ function formatDate(dateStr: string) {
     color: var(--off);
     font-weight: 700;
   }
+  /* INTERACTIVE CHECKLIST */
+  .post-content :global(.checklist-progress) {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 28px;
+  }
+  .post-content :global(ul.contains-task-list) {
+    list-style: none;
+    padding-left: 2px;
+  }
+  .post-content :global(.check-item) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    padding: 6px 8px;
+    margin: 0 -8px 4px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .post-content :global(.check-item:hover) {
+    background: rgba(255, 59, 59, 0.05);
+  }
+  .post-content :global(.check-box) {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 4px;
+    border: 1.5px solid var(--muted);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.25s, border-color 0.25s, transform 0.15s;
+  }
+  .post-content :global(.check-box:active) {
+    transform: scale(0.88);
+  }
+  .post-content :global(.check-box:focus-visible) {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+  .post-content :global(.check-box::after) {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2.5px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s;
+  }
+  .post-content :global(.check-box:checked) {
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .post-content :global(.check-box:checked::after) {
+    transform: rotate(45deg) scale(1);
+  }
+  .post-content :global(.check-text) {
+    position: relative;
+    transition: color 0.35s;
+  }
+  .post-content :global(.check-text::after) {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 55%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+    pointer-events: none;
+  }
+  .post-content :global(.check-item.is-done .check-text) {
+    color: var(--muted);
+  }
+  .post-content :global(.check-item.is-done .check-text::after) {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-content :global(.check-box),
+    .post-content :global(.check-box::after),
+    .post-content :global(.check-text),
+    .post-content :global(.check-text::after) {
+      transition: none;
+    }
+  }
+
   .post-content :global(hr) {
     border: none;
     border-top: 1px solid var(--border);
