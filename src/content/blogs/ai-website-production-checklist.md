@@ -4,7 +4,7 @@ slug: "ai-website-production-checklist"
 description: "Here is a checklist before you put an AI-built website on a real domain — SEO, security headers, forms, performance, DNS, and the boring stuff that actually breaks launches."
 date: "2026-12-30"
 tags: ["web", "seo", "security", "ai"]
-cover: "/blog/ai-website-production-checklist.svg"
+cover: "/blog/ai-website-production-checklist.jpg"
 featured: true
 ---
 
